@@ -1,6 +1,6 @@
 # 合影 · GroupPhoto
 
-Minecraft Forge 1.7.10 的客户端摄影模组。按 F4 可以把镜头与角色分离，并调整到合适位置。按住 `~` +滚动鼠标滚轮可以缩放画面，按 F7 拍照。
+Minecraft Forge 1.7.10 的纯客户端摄影模组。按 F4 可以把镜头与角色分离，并调整到合适位置。按住 `~` +滚动鼠标滚轮可以缩放画面，按 F7 拍照。
 
 [下载最新版本](https://github.com/YunoSeng/GroupPhoto/releases/latest) · [反馈问题](https://github.com/YunoSeng/GroupPhoto/issues)
 
