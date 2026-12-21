@@ -30,10 +30,14 @@ dependencies {
 
 processResources {
     filteringCharset = 'UTF-8'
+    // Forge 1.7.10 reads mcmod.info with the JVM default charset. JSON escapes survive GBK and UTF-8.
+    def metadataFilter = org.apache.tools.ant.filters.EscapeUnicode
+    inputs.property 'metadataFilter', metadataFilter.name
     inputs.property 'version', project.version
     inputs.property 'mcversion', project.minecraft.version
     filesMatching('mcmod.info') {
         expand version: project.version, mcversion: project.minecraft.version
+        filter(metadataFilter)
     }
 }
 
@@ -54,12 +58,19 @@ task releaseJar(dependsOn: [test, reobf]) {
     group = 'build'
     description = 'Check the SRG mappings and save a copy outside the runClient output.'
     inputs.file jar.archivePath
+    inputs.file 'src/main/resources/mcmod.info'
     outputs.file file("$buildDir/release/${jar.archiveName}")
     doLast {
         def artifact = jar.archivePath
         new java.util.zip.ZipFile(artifact).withCloseable { archive ->
-            def info = new groovy.json.JsonSlurper().parse(
-                    archive.getInputStream(archive.getEntry('mcmod.info')), 'UTF-8')[0]
+            def raw = archive.getInputStream(archive.getEntry('mcmod.info')).getText('UTF-8')
+            def json = new groovy.json.JsonSlurper()
+            def info = json.parseText(raw)[0]
+            def source = json.parse(file('src/main/resources/mcmod.info'), 'UTF-8')[0]
+            if (!java.nio.charset.StandardCharsets.US_ASCII.newEncoder().canEncode(raw)
+                    || info.name != source.name || info.description != source.description) {
+                throw new GradleException('Mod name or description may display incorrectly in ' + artifact.name)
+            }
             if (info.modid != 'groupphoto' || info.version != project.version.toString()
                     || info.mcversion != '1.7.10') {
                 throw new GradleException('Unexpected mod metadata in ' + artifact.name)
