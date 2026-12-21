@@ -1,0 +1,87 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        maven {
+            name = "forge"
+            url = "https://maven.minecraftforge.net/" // 更新为 Forge 官方 HTTPS 地址
+        }
+        maven {
+            name = "sonatype"
+            url = "https://oss.sonatype.org/content/repositories/snapshots/"
+        }
+        maven {
+            url = "https://jcenter.bintray.com/" // 添加 JCenter 镜像
+        }
+    }
+    dependencies {
+        classpath ('com.anatawa12.forge:ForgeGradle:1.2-1.0.+') {
+            changing = true
+        }
+    }
+}
+
+apply plugin: 'forge'
+
+// 添加根级别仓库配置
+repositories {
+    mavenCentral()
+    jcenter()
+}
+
+version = "1.0.0"
+group = "com.yuno.groupphoto" // http://maven.apache.org/guides/mini/guide-naming-conventions.html
+archivesBaseName = "groupphoto"
+
+sourceCompatibility = 1.8
+targetCompatibility = 1.8
+
+minecraft {
+    version = "1.7.10-10.13.4.1614-1.7.10"
+    runDir = "eclipse"
+}
+
+dependencies {
+    // you may put jars on which you depend on in ./libs
+    // or you may define them like so..
+    //compile "some.group:artifact:version:classifier"
+    //compile "some.group:artifact:version"
+
+    // real examples
+    //compile 'com.mod-buildcraft:buildcraft:6.0.8:dev'  // adds buildcraft to the dev env
+    //compile 'com.googlecode.efficient-java-matrix-library:ejml:0.24' // adds ejml to the dev env
+
+    // for more info...
+    // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
+    // http://www.gradle.org/docs/current/userguide/dependency_management.html
+    implementation 'commons-lang:commons-lang:2.6'
+}
+
+processResources
+{
+    // 保证 expand 读写都使用 UTF-8，避免中文描述乱码
+    filteringCharset = 'UTF-8'
+
+    // this will ensure that this task is redone when the versions change.
+    inputs.property "version", project.version
+    inputs.property "mcversion", project.minecraft.version
+
+    // replace stuff in mcmod.info, nothing else
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+
+        // replace version and mcversion
+        expand 'version':project.version, 'mcversion':project.minecraft.version
+    }
+
+    // copy everything else, thats not the mcmod.info
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+    }
+}
+tasks.withType(JavaCompile) {
+    options.encoding = "UTF-8"  // 强制使用 UTF-8 编码
+}
+
+// 确保 build 产出的是重混淆(SRG)jar，能直接放进真实 Forge 客户端运行；
+// 否则默认 jar 还是 MCP 名，进真实客户端会报 NoSuchMethodError
+build.dependsOn reobf

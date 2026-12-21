@@ -1,0 +1,16 @@
+[
+{
+  "modid": "groupphoto",
+  "name": "合影",
+  "description": "纯客户端合影模组：按住 ~ 缩放视野（滚轮上滚放大、下滚缩小广角，容纳更多人）；按 F4 开启自由相机脱离人物取景；按 F7 拍摄高清截图（高分辨率重渲染，自动隐藏 HUD）。",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "url": "",
+  "updateUrl": "",
+  "authorList": ["Yuno"],
+  "credits": "",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}
+]
