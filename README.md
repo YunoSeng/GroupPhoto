@@ -18,7 +18,3 @@ Minecraft Forge 1.7.10 的纯客户端摄影模组。按 F4 可以把镜头与�
 - 默认宽、高各为窗口的 4 倍。以 1920 × 1080 为例，目标为 7680 × 4320。最终尺寸受显卡、可用 Java 堆和配置上限影响。禁用帧缓冲时按窗口大小保存。
 - 上一张 PNG 写入期间再次按 F7 会收到提示。若拍照停顿明显，可以把 `screenshot.scale` 调到 2。
 - 自由相机会接管移动输入并屏蔽攻击和使用。人物仍在世界中，会受重力、受击和服务器传送影响。请先站稳，再移动镜头。
-
-## 许可
-
-本项目原创代码采用 [MIT 许可证](LICENSE)，作者为 Yuno。Gradle Wrapper 由 Gradle 项目提供，遵循 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)。Minecraft、Forge 以及其他依赖各自适用其许可。
