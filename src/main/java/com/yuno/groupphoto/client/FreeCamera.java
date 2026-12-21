@@ -81,17 +81,28 @@ final class FreeCamera {
         lastCameraMoveNanos = 0;
     }
 
-    void validate() {
-        if (active() && (mc.theWorld != cameraEntity.worldObj || mc.thePlayer != player
-                || mc.renderViewEntity != cameraEntity || player.movementInput != stationary
-                || !player.isEntityAlive() || player.isPlayerSleeping())) exit();
+    void maintain() {
+        if (!active()) return;
+        if (mc.theWorld != cameraEntity.worldObj || mc.thePlayer != player
+                || mc.renderViewEntity != cameraEntity || !player.isEntityAlive() || player.isPlayerSleeping()) {
+            exit();
+            return;
+        }
+        // ManaMetal reinstalls the same input at both client tick boundaries.
+        // Keep the body idle, but yield if another mod takes over with a new controller.
+        if (player.movementInput == savedInput) player.movementInput = stationary;
+        if (player.movementInput != stationary) {
+            exit();
+            return;
+        }
+        blockActions();
     }
 
     void blockActions() {
         if (!active()) return;
         suppress(mc.gameSettings.keyBindAttack);
         suppress(mc.gameSettings.keyBindUseItem);
-        KeyBinding.setKeyBindState(mc.gameSettings.keyBindSneak.getKeyCode(), false);
+        suppress(mc.gameSettings.keyBindSneak);
     }
 
     private static void suppress(KeyBinding binding) {
@@ -102,10 +113,8 @@ final class FreeCamera {
     }
 
     void update(boolean focused) {
+        maintain();
         if (!active()) return;
-        validate();
-        if (!active()) return;
-        blockActions();
         player.moveForward = player.moveStrafing = 0;
         player.limbSwing = player.limbSwingAmount = player.prevLimbSwingAmount = 0;
         player.setSneaking(false);

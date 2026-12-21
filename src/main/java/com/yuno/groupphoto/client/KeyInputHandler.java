@@ -90,13 +90,10 @@ public final class KeyInputHandler {
         photo.afterWorld();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase == Phase.START && camera.active()) {
-            camera.restoreBody();
-            camera.validate();
-            camera.blockActions();
-        }
+        if (event.phase == Phase.START) camera.restoreBody();
+        camera.maintain();
     }
 
     @SubscribeEvent
