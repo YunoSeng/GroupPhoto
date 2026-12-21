@@ -19,7 +19,7 @@ public class GuiGroupPhotoConfig extends GuiConfig {
     @SuppressWarnings("rawtypes")
     public GuiGroupPhotoConfig(GuiScreen parent) {
         super(parent, getConfigElements(), GroupPhotoMod.MODID, false, false,
-                GuiConfig.getAbridgedConfigPath(GroupPhotoConfig.config.toString()));
+                GuiConfig.getAbridgedConfigPath(GroupPhotoConfig.getConfigFile().getAbsolutePath()));
     }
 
     @SuppressWarnings("rawtypes")

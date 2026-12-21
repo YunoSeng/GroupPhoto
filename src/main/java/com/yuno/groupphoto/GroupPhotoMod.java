@@ -5,7 +5,6 @@ import java.io.File;
 import com.yuno.groupphoto.client.KeyInputHandler;
 
 import cpw.mods.fml.client.event.ConfigChangedEvent;
-import cpw.mods.fml.client.event.ConfigChangedEvent.OnConfigChangedEvent;
 import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Mod;
@@ -17,12 +16,7 @@ import cpw.mods.fml.relauncher.Side;
 
 import net.minecraftforge.common.MinecraftForge;
 
-/**
- * 合影 (GroupPhoto) —— 纯客户端模组。
- * 功能：
- *  1. 缩放：按住按键平滑缩放视野，可放大看远处、也可缩小广角（拍合影），滚轮微调倍率；
- *  2. 高清截图：按更高分辨率重新渲染一帧并保存为 PNG，自动隐藏 HUD。
- */
+/** 合影的客户端入口，注册缩放、自由相机和截图。 */
 @Mod(modid = GroupPhotoMod.MODID, name = GroupPhotoMod.NAME, version = GroupPhotoMod.VERSION,
         acceptedMinecraftVersions = "[1.7.10]",
         guiFactory = "com.yuno.groupphoto.client.gui.ConfigGuiFactory")
@@ -30,7 +24,7 @@ public class GroupPhotoMod {
 
     public static final String MODID = "groupphoto";
     public static final String NAME = "合影";
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "1.0.1";
 
     @EventHandler
     public void preInit(FMLPreInitializationEvent event) {
@@ -41,7 +35,7 @@ public class GroupPhotoMod {
     @EventHandler
     public void init(FMLInitializationEvent event) {
         // 纯客户端模组：服务端一律不加载任何客户端类
-        if (FMLCommonHandler.instance().getEffectiveSide() != Side.CLIENT) {
+        if (event.getSide() != Side.CLIENT) {
             return;
         }
         ClientRegistry.registerKeyBinding(KeyBindings.zoomKey);
@@ -55,10 +49,10 @@ public class GroupPhotoMod {
     }
 
     /** 配置界面点“完成”后，把新值刷新到运行内存并写盘 */
-    private static class ConfigListener {
+    public static final class ConfigListener {
         @SubscribeEvent
         public void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent event) {
-            if (event.modID.equals(MODID)) {
+            if (MODID.equals(event.modID)) {
                 GroupPhotoConfig.syncFromConfig();
             }
         }

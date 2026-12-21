@@ -75,7 +75,7 @@ public class GroupPhotoConfig {
         zoomDefault = (float) config.get(CATEGORY_ZOOM, "defaultFovFactor", 0.4D,
                 "按下缩放键时的初始倍率。").getDouble(0.4D);
         zoomWheelStep = (float) config.get(CATEGORY_ZOOM, "wheelStepFactor", 1.2D,
-                "滚轮每格缩放倍率（乘性）。1.2 表示每格放大/缩小 20%，各倍率下步进一致；1.05 更精细，2.0 更粗。").getDouble(1.2D);
+                "滚轮每格缩放倍率（乘性）。1.2 表示每格将视野倍率乘以或除以 1.2，各倍率下步进一致；1.05 更精细，2.0 更粗。").getDouble(1.2D);
         zoomSmoothSpeed = (float) config.get(CATEGORY_ZOOM, "smoothSpeed", 0.12D,
                 "FOV 过渡平滑速度（0~1，越大过渡越快）。").getDouble(0.12D);
         zoomAdjustSensitivity = config.get(CATEGORY_ZOOM, "adjustSensitivity", true,
@@ -93,6 +93,12 @@ public class GroupPhotoConfig {
                 "截图时是否隐藏玩家/实体头顶的名字标签（玩家 ID）。默认 false：ID 照常显示。").getBoolean(false);
 
         // 参数合理性钳制
+        if (!Float.isFinite(zoomMin)) zoomMin = 0.01F;
+        if (!Float.isFinite(zoomMax)) zoomMax = 2F;
+        if (!Float.isFinite(zoomDefault)) zoomDefault = 0.4F;
+        if (!Float.isFinite(zoomWheelStep)) zoomWheelStep = 1.2F;
+        if (!Float.isFinite(zoomSmoothSpeed)) zoomSmoothSpeed = 0.12F;
+        if (!Double.isFinite(shotScale)) shotScale = 4D;
         zoomMin = clamp(zoomMin, 0.01F, 0.99F);
         zoomMax = clamp(zoomMax, zoomMin, 2.5F);
         zoomDefault = clamp(zoomDefault, zoomMin, zoomMax);
@@ -101,10 +107,6 @@ public class GroupPhotoConfig {
         shotScale = Math.max(0.5D, Math.min(8.0D, shotScale));
         shotMaxDimension = Math.max(512, Math.min(16384, shotMaxDimension));
         shotMaxPixels = Math.max(1024 * 1024, Math.min(134217728, shotMaxPixels));
-
-        if (config.hasChanged()) {
-            config.save();
-        }
     }
 
     private static float clamp(float value, float min, float max) {

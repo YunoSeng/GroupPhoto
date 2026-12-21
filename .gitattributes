@@ -5,3 +5,5 @@
 gradlew text eol=lf
 gradlew.bat text eol=crlf
 *.jar binary
+gradle/wrapper/LICENSE -diff -text
+gradle/wrapper/NOTICE -diff -text
